@@ -225,6 +225,81 @@ body.survival-boss-active .boss-hud{left:auto;right:14px;top:54px;transform:none
 .parkour-course:not(:disabled):hover{border-color:#d4f0d0;background:#264b3e}
 .ghost-badge{color:#fff!important;border-color:#fff7!important;background:#122b2ccc!important;font-size:10px!important;letter-spacing:.2px!important;opacity:.86}
 @media(max-width:520px){.parkour-course-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:45vh}.ghost-badge{max-width:210px;font-size:8px!important}}
+
+/* Daily Missions: compact menu entry and readable, responsive claim cards. */
+#daily-missions-entry{width:100%;margin:9px 0 3px;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid #9dcda66b;border-radius:7px;background:#1a3d37;color:#e9f5d8;cursor:pointer;font:700 12px 'Courier New',monospace;text-align:left}
+#daily-missions-entry:hover,#daily-missions-entry:focus-visible{background:#285348;outline:2px solid #bfdfb9;outline-offset:1px}
+#daily-missions-entry .mission-status{color:#b8e0b9;font-size:11px;white-space:nowrap}
+.daily-missions-list{display:grid;gap:10px;margin:14px 0;max-width:100%;min-width:0}
+.daily-mission{padding:13px;border:1px solid #95bc9a55;border-radius:7px;background:#102a2c;min-width:0;overflow-wrap:anywhere}
+.daily-mission-top{display:flex;justify-content:space-between;align-items:start;gap:9px;flex-wrap:wrap}
+.daily-mission-top strong{font-size:13px;color:#f1f9db}
+.daily-mission-top small{font-size:11px;color:#d4dfa9;font-weight:700}
+.daily-mission-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;font-size:11px;margin-top:9px;color:#d4e5d2}
+.daily-mission-bar{height:8px;margin:9px 0;border-radius:12px;overflow:hidden;background:#071d21;border:1px solid #779e8940}
+.daily-mission-bar>span{display:block;height:100%;background:#83d6a1;border-radius:12px;transition:width .2s}
+.daily-mission button{padding:8px 12px;min-width:105px;border-radius:5px;background:#b4e6a1;color:#123328;border:0;font:700 11px 'Courier New',monospace;cursor:pointer}
+.daily-mission button[disabled]{opacity:.65;cursor:default;background:#72998b;color:#eef6ed}
+.daily-mission button:not([disabled]):hover{background:#e8ffb9}
+@media(max-width:430px){.daily-mission{padding:10px}.daily-mission-top strong{font-size:12px}#daily-missions-entry{padding:10px;font-size:11px}}
+
+
+/* Mossbound layout patch: King skin card must never squeeze text into single letters. */
+.skin-grid .skin-card.skin-royal{
+  display:grid;
+  grid-column:1 / -1;
+  grid-template-columns: minmax(76px,100px) minmax(0,1fr);
+  align-items:center;
+  column-gap:clamp(10px,2vw,22px);
+  row-gap:10px;
+  width:100%;
+  min-width:0;
+  padding:18px 20px;
+  text-align:left;
+}
+.skin-grid .skin-card.skin-royal canvas{
+  grid-column:1;grid-row:1;display:block;
+  width:min(100%,92px);height:auto;
+  margin:0 auto;align-self:center;
+}
+.skin-grid .skin-card.skin-royal .skin-details{
+  grid-column:2;grid-row:1;
+  width:auto;min-width:0;
+  flex:none;
+  overflow-wrap:break-word;
+  word-break:normal;
+}
+.skin-grid .skin-card.skin-royal .royal-label{
+  max-width:100%;line-height:1.45;
+  padding-right:0;
+  white-space:normal;
+}
+.skin-grid .skin-card.skin-royal strong{
+  font-size:clamp(20px,2.5vw,26px);line-height:1.2;
+  overflow-wrap:normal;word-break:normal;
+}
+.skin-grid .skin-card.skin-royal small{
+  max-width:100%;font-size:12px;line-height:1.5;
+  overflow-wrap:break-word;word-break:normal;
+}
+.skin-grid .skin-card.skin-royal .skin-price{
+  grid-column:1 / -1;grid-row:2;
+  display:block;width:100%;min-width:0;max-width:none;
+  margin:0;padding:11px 10px;
+  white-space:normal;overflow-wrap:break-word;
+  font-size:12px;
+}
+.skin-grid .skin-card.skin-royal .skin-selection{
+  top:9px;right:12px;font-size:8px;
+}
+@media(max-width:430px){
+  .skin-grid .skin-card.skin-royal{grid-template-columns:68px minmax(0,1fr);padding:14px 10px;gap:9px}
+  .skin-grid .skin-card.skin-royal canvas{width:68px}
+  .skin-grid .skin-card.skin-royal strong{font-size:20px}
+  .skin-grid .skin-card.skin-royal small{font-size:10px}
+  .skin-grid .skin-card.skin-royal .royal-label{font-size:7px;letter-spacing:.25px;padding-top:12px}
+}
+
 </style>
 <style>
 /* Adventure Workshop keeps every main-menu control in normal flow. */
@@ -1302,7 +1377,7 @@ body.survival-boss-active .boss-hud{left:auto;right:14px;top:54px;transform:none
       this.bossProjectiles=[];this.bossEffects=[];this.arenaPickups=[];
       this.level.enemies=this.level.enemies.filter(e=>!e.bossSummon);
       const b=this.boss;if(!b)return;
-      Object.assign(b,{x:this.bossSpawn.x,y:this.bossSpawn.y,w:b.w||84,h:b.h||64,maxHp:b.maxHp||30,hp:b.maxHp||30,alive:true,active:false,awake:false,wakeTimer:4,wakeNotice:0,invincible:0,phase:'prowl',phaseTime:2.1,facing:-1,anim:0,immuneNotice:0,comboActive:false,comboTime:0,groundBreakTime:0,crownWarning:false,crownDanger:false,throwWindup:0,throwWindupDuration:.85,throwCooldown:2.4,throwAim:null,throwOrigin:null,summonTriggered:false,summonTime:0,healsGranted:0});
+      Object.assign(b,{x:this.bossSpawn.x,y:this.bossSpawn.y,w:b.w||84,h:b.h||64,maxHp:b.maxHp||30,hp:b.maxHp||30,alive:true,active:false,awake:false,wakeTimer:4,wakeNotice:0,invincible:0,phase:'prowl',phaseTime:2.1,facing:-1,anim:0,immuneNotice:0,comboActive:false,comboTime:0,groundBreakTime:0,crownWarning:false,crownDanger:false,throwWindup:0,throwWindupDuration:1.3,throwCooldown:4.0,throwAim:null,throwOrigin:null,summonTriggered:false,summonTime:0,healsGranted:0});
       b.name=b.name||'Bramble King';b.minX=Number.isFinite(b.minX)?b.minX:b.x-150;b.maxX=Number.isFinite(b.maxX)?b.maxX:b.x+150;b.arenaStart=Number.isFinite(b.arenaStart)?b.arenaStart:b.minX-100;
       this.setBossStrength(0);
       this.arenaPickups=['heart','fire','shield'].map((type,i)=>({type,x:b.arenaStart-35+i*65,y:this.physics.groundY-24,w:20,h:20,collected:false}));
@@ -1312,7 +1387,7 @@ body.survival-boss-active .boss-hud{left:auto;right:14px;top:54px;transform:none
       b.rageTier=clamp(tier,0,5);b.prowlSpeed=80+13*b.rageTier;b.chargeSpeed=175+25*b.rageTier;
       b.prowlDuration=1.8-.16*b.rageTier;b.windupDuration=Math.max(.45,.65-.04*b.rageTier);
       b.chargeDuration=1.05+.05*b.rageTier;b.recoverDuration=Math.max(.6,.95-.07*b.rageTier);
-      b.throwSpeed=190+18*b.rageTier;b.throwInterval=3.2-.22*b.rageTier;
+      b.throwSpeed=175+12*b.rageTier;b.throwInterval=5.6-.25*b.rageTier;
     }
     start(index=0){this.lives=this.physics.initialLives;this.health=this.maxHealth;this.coins=0;this.runCoins=0;this.score=0;this.powers=freshPowers();this.fireAmmo=0;this.load(index);this.mode='playing';this.emit('start',{level:index});}
     pause(){if(this.mode==='playing'){this.mode='paused';this.emit('pause');}}
@@ -2452,7 +2527,7 @@ body.survival-boss-active .boss-hud{left:auto;right:14px;top:54px;transform:none
     const step=1/60;accumulator=Math.min(accumulator,step*3);
     while(accumulator>=step){if(challenge&&(game.mode==='playing'||game.mode==='respawning'))challenge.elapsed+=step;game.tick(step,input);emitHook('tick',step);input.jumpPressed=input.firePressed=false;accumulator-=step;}
     if(challenge)updateChallengeClock();
-    drawScene(drawTime,dt);ctx.save();emitHook('draw',{ctx,t:drawTime,dt,cameraX,viewW,viewH,game});ctx.restore();
+    if(!window.MossLocalRace?.state.active){drawScene(drawTime,dt);ctx.save();emitHook('draw',{ctx,t:drawTime,dt,cameraX,viewW,viewH,game});ctx.restore();}
     if(now-lastHud>145&&game.mode!=='menu'){refreshHUD();lastHud=now;}
     requestAnimationFrame(frame);
   }
@@ -3311,14 +3386,25 @@ body.survival-boss-active .boss-hud{left:auto;right:14px;top:54px;transform:none
       const runway=Math.max(122,295-n*8+(k%3)*17);
       const from=Math.round(cursor+runway);
       addGround(from);
-      const gapWidth=Math.min(146,55+Math.floor(n*3.7)+(k%4)*5);
+      // Keep the ORIGINAL mix of running sections and occasional floating platforms.
+      // Only widen the specific gaps that already contained a platform.
+      const hasPlatform=n>=4&&(k%3===1||(n>=11&&k%2===0));
+      const gapWidth=hasPlatform
+        ? Math.round(260+Math.min(22,Math.floor(n*.9))+(k%3)*5)
+        : Math.min(146,55+Math.floor(n*3.7)+(k%4)*5);
       const to=from+gapWidth;
       gaps.push({from,to});
       cursor=to;lastEnd=to;
-      // Mid-air stepping stones become moving/crumbling challenges later.
-      if(n>=4&&(k%3===1||n>=11&&k%2===0)){
-        const platform={x:Math.round(from+gapWidth*.5-40),y:Math.round(397-(k%3)*13),w:n>=14?70:88,h:15};
-        if(n>=7&&k%4===1){platform.motion='horizontal';platform.range=Math.min(32,10+n);platform.speed=.9+(k%3)*.15;}
+      if(hasPlatform){
+        // A single central stepping stone. The 260px+ gap is too far for a
+        // normal unboosted Parkour jump, but both half-gaps are easy to reach.
+        const stoneWidth=n>=14?78:94;
+        const platform={
+          x:Math.round(from+(gapWidth-stoneWidth)/2),
+          y:Math.round(398-(k%3)*7),w:stoneWidth,h:15
+        };
+        // Small motion keeps the challenge but cannot make the gap impossible.
+        if(n>=7&&k%4===1){platform.motion='horizontal';platform.range=10;platform.speed=.75+(k%3)*.12;}
         if(n>=12&&k%5===2){platform.crumble=true;delete platform.motion;}
         platforms.push(platform);
       }
@@ -3330,6 +3416,8 @@ body.survival-boss-active .boss-hud{left:auto;right:14px;top:54px;transform:none
       for(let x=g.x+72;x<g.x+g.w-52;x+=Math.max(88,155-n*3))coins.push({x:Math.round(x),y:456});
     });
     gaps.forEach((g,k)=>{
+      const step=platforms.find(p=>p.x>=g.from&&p.x+p.w<=g.to);
+      if(step){coins.push({x:Math.round(step.x+step.w/2),y:step.y-30});return;}
       if(k%3!==0)return;
       for(let j=0;j<3;j++)coins.push({x:Math.round(g.from-15+(g.to-g.from+30)*j/2),y:Math.round(414-24*Math.sin(j*Math.PI/2))});
     });
@@ -3382,7 +3470,9 @@ body.survival-boss-active .boss-hud{left:auto;right:14px;top:54px;transform:none
     // A replay is allowed, but never skip forward to a locked trial.
     if(n>maxAllowed)n=Math.min(19,maxAllowed);
     leave();const run={active:true,id:'parkour',course:n,elapsed:0,ended:false};
-    A.startSpecial(parkourDesign(n),{id:'parkour',label:`PARKOUR ${n+1}/20`,restart:()=>startParkour(n),allowRewards:false,onExit:()=>{run.active=false;}});
+    A.startSpecial(parkourDesign(n),{id:'parkour',label:`PARKOUR ${n+1}/20`,restart:()=>startParkour(n),allowRewards:false,onExit:()=>{run.active=false;game.physics.jumpVelocity=-530;}});
+    // Parkour-only jumping: a wider arc, restored to normal in every other mode.
+    game.physics.jumpVelocity=-610;
     current=run;game.health=game.maxHealth;game.lives=3;renderHUD();
   }
   function parkourEnd(win){
@@ -3465,24 +3555,37 @@ const adventureKey=n=>'adventure-ghost-v1-'+n;
 const timeText=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}.${String(Math.floor((t%1)*100)).padStart(2,'0')}`;
 const completedParkour=()=>{const x=times();let n=0;while(n<20&&Number(x[n])>0)n++;return n;};
 let race=null, adventureRace=null, ghostVisible=true;
-function validGhost(x){return x&&Array.isArray(x.samples)&&x.samples.length>2&&Number(x.time)>0;}
+function validGhost(x){
+ return Boolean(x&&Array.isArray(x.samples)&&x.samples.length>2&&Number.isFinite(Number(x.time))&&Number(x.time)>0
+  &&x.samples.every(p=>Array.isArray(p)&&p.length>=4&&p.slice(0,3).every(Number.isFinite)));
+}
 function newRace(kind,n){
  const park=kind==='parkour';
  const old=store.read(park?ghostKey(n):adventureKey(n),null);
- return {kind,n,clock:0,next:0,samples:[],bestGhost:validGhost(old)?old:null,oldBest:park?(Number(times()[n])||0):validGhost(old)?old.time:0,done:false};
+ const p=G.player;
+ const initial=p?[[0,Math.round(p.x),Math.round(p.y),p.facing||1]]:[];
+ return {kind,n,clock:0,next:1/14,samples:initial,bestGhost:validGhost(old)?old:null,oldBest:park?(Number(times()[n])||0):validGhost(old)?old.time:0,done:false};
 }
 function recordRace(n){race=newRace('parkour',n);ghostVisible=true;updateBadge();}
 function updateBadge(){
  const r=G.specialMode==='parkour'?race:!G.specialMode&&!A.challenge?adventureRace:null;
  if(!r||G.mode==='menu'){ghostBadge.classList.add('hidden');return;}
- ghostBadge.textContent=r.bestGhost?`WHITE GHOST · BEST ${timeText(r.bestGhost.time)} · ${ghostVisible?'ON':'OFF'} (G)`:`WHITE GHOST · YOUR TRAIL · ${ghostVisible?'ON':'OFF'} (G)`;
+ // A ghost exists only after a completed run. It never follows the current attempt.
+ if(!r.bestGhost){ghostBadge.classList.add('hidden');return;}
+ ghostBadge.textContent=`WHITE GHOST · BEST ${timeText(r.bestGhost.time)} · ${ghostVisible?'ON':'OFF'} (G)`;
  ghostBadge.classList.remove('hidden');
 }
 function saveRace(r){
  if(!r||r.done)return;
  r.done=true;
  const now=Math.max(.01,r.clock);
- if(r.samples.length>3&&(!r.oldBest||now<r.oldBest-.015)){
+ // Record the exact finish location and timestamp, not merely the last 14-Hz sample.
+ const p=G.player;
+ if(p&&r.samples.length<5200)r.samples.push([Number(now.toFixed(3)),Math.round(p.x),Math.round(p.y),p.facing||1]);
+ // The stored recording, not an unrelated best-time counter, determines whether
+ // a replay is truly faster. Older best times without position data cannot be replayed.
+ const previous=validGhost(r.bestGhost)?Number(r.bestGhost.time):Infinity;
+ if(r.samples.length>3&&now<previous-.015){
   const record={time:Number(now.toFixed(3)),samples:r.samples.slice(0,5200)};
   if(store.write(r.kind==='parkour'?ghostKey(r.n):adventureKey(r.n),record))r.bestGhost=record;
  }
@@ -3496,11 +3599,11 @@ A.on('tick',dt=>{
  if(G.specialMode==='parkour'){
   const n=Number(G.level.id)-120;
   if(!Number.isInteger(n)||n<0||n>19)return;
-  if(!race||race.n!==n)recordRace(n);
+  if(!race||race.n!==n||race.done)recordRace(n);
   r=race;
  }else if(!G.specialMode&&!A.challenge){
   const n=G.levelIndex;
-  if(!adventureRace||adventureRace.n!==n){adventureRace=newRace('adventure',n);ghostVisible=true;updateBadge();}
+  if(!adventureRace||adventureRace.n!==n||adventureRace.done){adventureRace=newRace('adventure',n);ghostVisible=true;updateBadge();}
   r=adventureRace;
  }else{ghostBadge.classList.add('hidden');return;}
  if(r.done)return;
@@ -3537,28 +3640,35 @@ A.on('draw',({ctx,cameraX})=>{
  if(!ghostVisible||G.mode!=='playing')return;
  const r=G.specialMode==='parkour'?race:!G.specialMode&&!A.challenge?adventureRace:null;
  if(!r||r.done)return;
- // First playthrough: a delayed copy of your path guarantees a visible ghost.
- // Later playthroughs: race the best recorded run instead.
- const hasRecord=!!r.bestGhost;
- const target=sampleAt(hasRecord?r.bestGhost.samples:r.samples,hasRecord?r.clock:r.clock-1.05);
+ // Replay ONLY the fastest FINISHED attempt, using its original timestamps.
+ // When that run reaches the exit, the ghost finishes too, even if this run is slower.
+ if(!validGhost(r.bestGhost))return;
+ const best=r.bestGhost;
+ if(r.clock>best.time+1.1)return;
+ const t=Math.min(r.clock,best.time);
+ const target=sampleAt(best.samples,t);
  if(!target)return;
- let [x,y,face]=target;
- // If the player stands still, the delayed trail would be hidden directly
- // beneath them. Show it beside the player until there is separation.
- if(!hasRecord&&Math.abs(x-G.player.x)<28)x+=38;
+ const [x,y,face]=target;
  if(x-cameraX<-60||x-cameraX>2200)return;
  ctx.save();
  // Draw an already-rendered white ghost image. Applying a canvas filter every
  // frame was expensive on computers without strong graphics acceleration.
  ctx.globalAlpha=.57;
  const skinId=A.wardrobe.selected;
- const ghostFrame=Math.sin(r.clock*5*14)>0?1:0;
+ const ghostFrame=Math.sin(Math.min(r.clock,best.time)*5*14)>0?1:0;
  const image=whiteGhostSprite(skinId,face,ghostFrame);
  ctx.drawImage(image,Math.round(x-cameraX)-6,Math.round(y)-6,G.player.w+12,G.player.h+12);
  ctx.restore();
 });
 window.addEventListener('keydown',e=>{if(e.code==='KeyG'&&!e.repeat&&(G.specialMode==='parkour'||(!G.specialMode&&!A.challenge&&G.mode==='playing'))){ghostVisible=!ghostVisible;updateBadge();}});
 A.on('event',e=>{
+ // Every new attempt starts a fresh recorder, even when replaying the SAME level.
+ // The previous attempt's fastest saved recording is loaded on the next tick.
+ if(e.type==='start'){
+  if(G.specialMode==='parkour')race=null;
+  else if(!G.specialMode&&!A.challenge)adventureRace=null;
+  updateBadge();
+ }
  if(G.specialMode==='parkour'){
   if(e.type==='victory'||e.type==='complete')rememberVictory();
   if(e.type==='gameover')race&&(race.done=true);
@@ -3619,7 +3729,7 @@ A.on('tick',()=>{
  // Stronger from the start and accelerates as the boss loses health.
  const strikes=b.maxHp-b.hp;
  const tier=Math.min(5,1+Math.floor(strikes/7));
- if(tier>(b.rageTier||0)){G.setBossStrength(tier);b.throwCooldown=Math.min(b.throwCooldown,1.8);}
+ if(tier>(b.rageTier||0)){G.setBossStrength(tier);b.throwCooldown=Math.min(b.throwCooldown,3.6);}
 });
 A.on('event',e=>{
  if(G.specialMode!=='secret-final'||!finalRun||finalRun.done)return;
@@ -3641,6 +3751,251 @@ A.on('event',e=>{
 document.querySelector('#trophy-room-open').addEventListener('click',trophyRoom);
 document.querySelector('#secret-final-open').addEventListener('click',secretLobby);
 window.MossLegacy=Object.freeze({openTrophies:trophyRoom,openSecret:secretLobby,startSecret,get race(){const r=G.specialMode==='parkour'?race:adventureRace;return r?{kind:r.kind,course:r.n,time:r.clock,frames:r.samples.length,hasGhost:!!r.bestGhost}:null;},get secretUnlocked(){return Boolean(store.read('hollow-crown-unlocked-v1',false));}});
+})();
+</script>
+<script>
+/* Daily missions: local-day rotation, event-driven progress, one-time rewards. */
+(()=>{
+ 'use strict';
+ const A=window.MossApp, G=A?.game, root=document.querySelector('#more-options .more-inner');
+ if(!A||!G||!root)return;
+ const store=A.storage, KEY='daily-missions-v1';
+ const day=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
+ const variants={
+  coins:[{target:25,reward:50},{target:50,reward:90},{target:75,reward:120}],
+  kills:[{target:5,reward:60},{target:10,reward:100},{target:15,reward:140}],
+  worlds:[{target:1,reward:90},{target:2,reward:150},{target:3,reward:200}]
+ };
+ function define(date){
+  const seed=Number(date.replace(/-/g,''))||0;
+  return [
+   {id:'coins',name:'Coin Collector',description:'Collect coins while playing',...variants.coins[seed%3]},
+   {id:'kills',name:'Monster Hunter',description:'Defeat enemies in Adventure or Survival',...variants.kills[Math.floor(seed/3)%3]},
+   {id:'worlds',name:'World Explorer',description:'Finish Adventure worlds',...variants.worlds[Math.floor(seed/7)%3]}
+  ];
+ }
+ function fresh(date){return {date,progress:{coins:0,kills:0,worlds:0},claimed:[]};}
+ let current=store.read(KEY,null);
+ function sanitize(){
+  const d=day();
+  if(!current||typeof current!=='object'||current.date!==d){current=fresh(d);store.write(KEY,current);}
+  if(!current.progress||typeof current.progress!=='object')current.progress={coins:0,kills:0,worlds:0};
+  if(!Array.isArray(current.claimed))current.claimed=[];
+  return current;
+ }
+ const button=document.createElement('button');button.id='daily-missions-entry';button.type='button';
+ root.insertBefore(button,root.firstChild);
+ const completeCount=()=>{sanitize();return define(current.date).filter(m=>Math.min(m.target,Number(current.progress[m.id])||0)>=m.target).length;};
+ function updateButton(){
+  sanitize();const n=completeCount(),ready=define(current.date).filter(m=>Number(current.progress[m.id])>=m.target&&!current.claimed.includes(m.id)).length;
+  button.innerHTML=`<span>📜 Daily Missions</span><span class="mission-status">${ready?'🎁 '+ready+' ready':n+'/3 complete'}</span>`;
+ }
+ function display(){
+  sanitize();const defs=define(current.date);
+  const cards=defs.map(m=>{
+   const done=current.claimed.includes(m.id),val=Math.min(m.target,Math.max(0,Number(current.progress[m.id])||0)),ready=val>=m.target;
+   return `<div class="daily-mission"><div class="daily-mission-top"><strong>${m.name}</strong><small>+${m.reward} coins</small></div><div class="daily-mission-meta"><span>${m.description}</span><b>${val}/${m.target}</b></div><div class="daily-mission-bar"><span style="width:${val/m.target*100}%"></span></div><div class="daily-mission-meta"><span>${done?'✓ Reward claimed':ready?'✓ Mission complete':'Keep playing to progress'}</span><button type="button" data-mission-claim="${m.id}" ${!ready||done?'disabled':''}>${done?'Claimed':ready?'Claim':'Locked'}</button></div></div>`;
+  }).join('');
+  A.modal({emblem:'📜',eyebrow:'THREE NEW GOALS EACH DAY',title:'Daily Missions',body:`<p>Finish missions today and claim coin rewards. They reset at local midnight. Existing daily coins remain separate.</p><div class="daily-missions-list">${cards}</div>`,actions:[{label:'Back',action:A.hideModal}]});
+  document.querySelectorAll('[data-mission-claim]').forEach(el=>el.addEventListener('click',()=>claim(el.dataset.missionClaim)));
+ }
+ function claim(id){
+  sanitize();const m=define(current.date).find(v=>v.id===id);
+  if(!m||current.claimed.includes(id)||Number(current.progress[id])<m.target)return;
+  // Commit the claimed state before granting coins to avoid duplicate button clicks.
+  current.claimed.push(id);store.write(KEY,current);
+  A.wardrobe.credit(m.reward);A.refreshShopWallet();A.toast('DAILY MISSION! +'+m.reward+' COINS');A.tone('coin');
+  updateButton();display();
+ }
+ function progress(id,delta){
+  sanitize();if(!Number.isFinite(delta)||delta<=0)return;
+  const m=define(current.date).find(v=>v.id===id);
+  if(!m||current.claimed.includes(id)||current.progress[id]>=m.target)return;
+  current.progress[id]=Math.min(m.target,Math.max(0,Number(current.progress[id])||0)+delta);
+  store.write(KEY,current);updateButton();
+ }
+ A.on('event',e=>{
+  // Ignore editor play tests. Real Survival kills and coins count; world clears
+  // only count when playing the regular 15-world campaign, not bonus modes.
+  if(A.session?.id==='custom')return;
+  if(e.type==='coin')progress('coins',Math.max(0,Number(e.value)||0));
+  if(e.type==='stomp'||e.type==='firekill')progress('kills',1);
+  if((e.type==='complete'||e.type==='victory')&&!A.session)progress('worlds',1);
+ });
+ A.on('home',updateButton);
+ button.addEventListener('click',display);
+ updateButton();
+ window.MossDailyMissions=Object.freeze({open:display,get state(){sanitize();return {date:current.date,progress:{...current.progress},claimed:[...current.claimed],missions:define(current.date).map(m=>({...m}))};}});
+})();
+</script>
+<style id="local-race-styles">
+#local-race-entry{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:8px 0 12px;padding:12px 14px;background:#163c3a;color:#e5f5d5;border:1px solid #9bcdab5c;border-radius:6px;font:700 12px 'Courier New',monospace;cursor:pointer}
+#local-race-entry:hover,#local-race-entry:focus-visible{background:#27514b;outline:2px solid #d5edb5}
+#race-root{position:fixed;inset:0;z-index:1000;background:#10292b;color:#ecf8e3;display:none;font-family:'Courier New',monospace;overflow:hidden}
+#race-root.race-open{display:block}
+#race-stage{width:100%;height:100%;display:block;image-rendering:pixelated}
+#race-ui{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;background:#091c1d6b}
+#race-ui.race-hidden{display:none}
+#race-menu{pointer-events:auto;width:min(480px,calc(100vw - 28px));max-height:calc(100vh - 32px);overflow:auto;padding:23px 24px 20px;background:#142f31;border:2px solid #a4caa9;border-radius:9px;box-shadow:0 15px 50px #0009;text-align:center}
+#race-menu h2{font-size:clamp(20px,4.5vw,31px);line-height:1.2;margin:0 0 10px;color:#f7e4ad}
+#race-menu p{font-size:12px;line-height:1.7;color:#e0ede0;margin:10px 0}
+#race-menu .race-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+#race-menu .race-controls>div{background:#224346;padding:10px 6px;border:1px solid #9ac4ad42;font-size:11px;line-height:1.7;border-radius:5px}
+#race-menu .race-controls strong{display:block;font-size:13px;color:#f7dfaf}
+#race-menu .race-buttons{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+#race-menu button{border:1px solid #d1ce96;background:#e4d09b;color:#25362b;font:800 13px 'Courier New',monospace;border-radius:5px;padding:11px 15px;cursor:pointer}
+#race-menu button.race-secondary{background:#284b48;color:#e3f4e1;border-color:#9bcba6}
+#race-menu label{display:block;font-size:12px;text-align:left;color:#eff4da;margin-top:10px}
+#race-menu select{width:100%;background:#244643;color:#f4f7e4;font:700 12px 'Courier New',monospace;padding:10px;margin-top:6px;border:1px solid #8db897;border-radius:5px}
+#race-hud{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#102b2ce8;padding:7px 12px;border:1px solid #aed0a9;border-radius:5px;font:700 12px 'Courier New',monospace;white-space:nowrap;pointer-events:none;display:none;z-index:1}
+#race-quit{position:absolute;right:12px;top:9px;background:#123536e8;border:1px solid #b9d2b6;color:#f5f4dd;padding:8px 10px;border-radius:5px;cursor:pointer;font:700 11px 'Courier New',monospace;display:none;z-index:2}
+#race-root.race-running #race-hud,#race-root.race-running #race-quit{display:block}
+@media(max-width:480px){#race-hud{top:7px;left:8px;transform:none;font-size:10px}#race-quit{top:7px;right:6px;padding:6px;font-size:10px}#race-menu{padding:15px}}
+</style>
+<script id="moss-local-two-player">
+(()=>{
+ 'use strict';
+ const A=window.MossApp,art=window.MossArt,Game=window.MossGame;
+ const menu=document.querySelector('#more-options .more-inner');
+ if(!A||!art||!Game||!menu)return;
+ const entry=document.createElement('button');entry.type='button';entry.id='local-race-entry';
+ entry.innerHTML='<span>🏁 Local 2-Player Race</span><span aria-hidden="true">ADVENTURE WORLDS ›</span>';
+ menu.insertBefore(entry,menu.firstChild);
+ const root=document.createElement('div');root.id='race-root';root.setAttribute('role','region');root.setAttribute('aria-label','Mossbound two-player adventure race');
+ root.innerHTML=`<canvas id="race-stage" aria-label="Player 1 above, Player 2 below — the same Mossbound Adventure level"></canvas>
+ <div id="race-hud">🏁 MOSSBOUND RACE</div><button id="race-quit" type="button">✕ Exit Race</button>
+ <div id="race-ui"><section id="race-menu" aria-label="Race menu"><h2 id="race-title">MOSSBOUND · TWO-PLAYER RACE</h2>
+ <p id="race-intro">Race through the real Adventure worlds! Both players have the same terrain, enemies, lucky blocks, coins and bosses.</p>
+ <div class="race-controls"><div><strong>PLAYER 1 · TOP</strong>← → Move<br>↑ / Right Shift Jump<br>↓ Fireball</div>
+ <div><strong>PLAYER 2 · BOTTOM</strong>A D Move<br>W / Left Shift Jump<br>F Fireball</div></div>
+ <label for="race-course">ADVENTURE WORLD<select id="race-course"></select></label>
+ <div class="race-buttons"><button id="race-start">Start race</button><button class="race-secondary" id="race-back">Back to Mossbound</button></div></section></div>`;
+ document.body.appendChild(root);
+ const canvas=root.querySelector('#race-stage'),ctx=canvas.getContext('2d',{alpha:false});
+ const ui=root.querySelector('#race-ui'),title=root.querySelector('#race-title'),intro=root.querySelector('#race-intro'),hud=root.querySelector('#race-hud');
+ const select=root.querySelector('#race-course');
+ window.MossLevels.forEach((l,i)=>{const opt=document.createElement('option');opt.value=i;opt.textContent=`${i+1} · ${l.name}${l.boss?' · BOSS':''}`;select.appendChild(opt);});
+ const pressed=new Set(),jumpPulse=[false,false],firePulse=[false,false],skins=['wanderer','scout'];
+ let active=false,playing=false,clock=0,last=0,acc=0,raf=0,drawStamp=0,course=0,games=[],finished=[null,null],lost=[false,false],cameras=[0,0],renderError=null;
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const relevant=new Set(['ArrowLeft','ArrowRight','ArrowUp','ShiftRight','ArrowDown','KeyA','KeyD','KeyW','ShiftLeft','KeyF','Escape']);
+ function resize(){const dpr=Math.min(1.25,window.devicePixelRatio||1),w=window.innerWidth,h=window.innerHeight;
+  canvas.width=Math.max(1,Math.round(w*dpr));canvas.height=Math.max(1,Math.round(h*dpr));canvas.style.width=w+'px';canvas.style.height=h+'px';}
+ window.addEventListener('keydown',e=>{
+  if(!active||!relevant.has(e.code))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(e.code==='Escape'){close();return;}
+  if(!playing)return;
+  if(!pressed.has(e.code)){
+   if(e.code==='ArrowUp'||e.code==='ShiftRight')jumpPulse[0]=true;
+   if(e.code==='KeyW'||e.code==='ShiftLeft')jumpPulse[1]=true;
+   if(e.code==='ArrowDown')firePulse[0]=true;
+   if(e.code==='KeyF')firePulse[1]=true;
+  }
+  pressed.add(e.code);
+ },true);
+ window.addEventListener('keyup',e=>{if(!active||!relevant.has(e.code))return;e.preventDefault();e.stopImmediatePropagation();pressed.delete(e.code);},true);
+ window.addEventListener('blur',()=>pressed.clear());
+ window.addEventListener('resize',()=>{if(active)resize();});
+ function open(){
+  if(A.game.mode!=='menu')A.home();active=true;playing=false;pressed.clear();games=[];clock=0;
+  root.classList.add('race-open');root.classList.remove('race-running');ui.classList.remove('race-hidden');
+  title.textContent='MOSSBOUND · TWO-PLAYER RACE';intro.textContent='Both players race through the same real Adventure level, with mobs, coins, lucky blocks, detailed scenery and boss fights.';
+  root.querySelector('#race-start').textContent='Start race';resize();draw();
+ }
+ function close(){active=false;playing=false;pressed.clear();root.classList.remove('race-open','race-running');if(raf)cancelAnimationFrame(raf);raf=0;games=[];A.home();}
+ function start(){
+  course=clamp(Math.floor(Number(select.value)||0),0,window.MossLevels.length-1);
+  clock=0;last=0;acc=0;drawStamp=0;finished=[null,null];lost=[false,false];cameras=[0,0];pressed.clear();jumpPulse.fill(false);firePulse.fill(false);
+  games=[new Game(window.MossLevels),new Game(window.MossLevels)];
+  games.forEach((g,i)=>{g.onEvent=e=>{
+   if((e.type==='complete'||e.type==='victory')&&finished[i]===null){finished[i]=clock;end(i);}
+   if(e.type==='gameover'){lost[i]=true;if(lost[1-i])end(-1);}
+  };g.start(course);});
+  // The first player keeps the selected outfit. Player 2 wears the scout outfit for clarity.
+  skins[0]=A.wardrobe.selected||'wanderer';skins[1]=skins[0]==='scout'?'wanderer':'scout';
+  active=true;playing=true;root.classList.add('race-running');ui.classList.add('race-hidden');
+  if(raf)cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+ }
+ function end(winner){
+  if(!playing)return;
+  playing=false;pressed.clear();root.classList.remove('race-running');ui.classList.remove('race-hidden');
+  title.textContent=winner<0?'RACE ENDED':`PLAYER ${winner+1} WINS!`;
+  intro.innerHTML=`<b>${window.MossLevels[course].name}</b><br>Player 1: ${finished[0]===null?(lost[0]?'Out of lives':'Did not finish'):finished[0].toFixed(2)+'s'}<br>Player 2: ${finished[1]===null?(lost[1]?'Out of lives':'Did not finish'):finished[1].toFixed(2)+'s'}`;
+  root.querySelector('#race-start').textContent='Race again';draw();
+ }
+ function step(dt){
+  clock+=dt;
+  games.forEach((g,i)=>{
+   if(g.mode!=='playing'&&g.mode!=='respawning')return;
+   const up=i===0?['ArrowUp','ShiftRight']:['KeyW','ShiftLeft'];
+   const fire=i===0?'ArrowDown':'KeyF';
+   const input={left:pressed.has(i===0?'ArrowLeft':'KeyA'),right:pressed.has(i===0?'ArrowRight':'KeyD'),jumpHeld:up.some(v=>pressed.has(v)),jumpPressed:jumpPulse[i],fireHeld:pressed.has(fire),firePressed:firePulse[i]};
+   jumpPulse[i]=false;firePulse[i]=false;g.tick(dt,input);
+  });
+  if(lost[0]&&lost[1]&&playing)end(-1);
+ }
+ function drawHalf(g,i,w,half,t){
+  const scale=Math.min(w/980,half/548),viewW=w/scale;
+  const camera=clamp(g.player.x-viewW*.34,0,Math.max(0,g.level.width-viewW));cameras[i]=camera;
+  const l=g.level;const visible=(x,ww=40)=>x+ww>=camera-65&&x<=camera+viewW+65;
+  ctx.save();ctx.beginPath();ctx.rect(0,i*half,w,half);ctx.clip();
+  ctx.translate(0,i*half+(half-548*scale)/2);ctx.scale(scale,scale);
+  art.background(ctx,viewW,576,camera,l.biome,t);
+  // Match the real Mossbound forest: parallax layers, substantial trees, textured terrain and flora.
+  for(const ground of l.ground){
+   const first=Math.ceil((ground.x+55)/245)*245;
+   for(let x=first;x<ground.x+ground.w-40;x+=365){if(visible(x-85,170)){let n=Math.floor(x/245);art.tree(ctx,x-camera,480,.8+(n%3)*.16,l.biome<2?n%2:l.biome%4,t,x);}}
+  }
+  (l.gaps||[]).forEach(q=>{if(visible(q.from,q.to-q.from)){ctx.fillStyle='#112b36aa';ctx.fillRect(q.from-camera,555,q.to-q.from,100);}});
+  l.ground.forEach((q,j)=>{if(visible(q.x,q.w))art.terrain(ctx,q.x-camera,q.y,q.w,q.h,l.biome,j+course*10);});
+  l.platforms.forEach(q=>{if(!q.fallen&&visible(q.x,q.w))art.platform(ctx,q.x-camera,q.y,q.w,q.h,l.biome);});
+  (l.flora||[]).forEach(q=>{if(visible(q.x,30))art.decorations(ctx,q.x-camera,q.y,q.variant,t,q.x);});
+  l.checkpoints.forEach(q=>{if(visible(q.x))art.checkpoint(ctx,q.x-camera,q.y,q.active||false,t);});
+  const portalLocked=!!(g.boss&&g.boss.alive);
+  if(visible(l.portal.x,80)){ctx.globalAlpha=portalLocked?.35:1;art.portal(ctx,l.portal.x-camera,l.portal.y,l.portal.w,l.portal.h,t);ctx.globalAlpha=1;}
+  l.blocks.forEach(q=>{if(visible(q.x,q.w))art.lucky(ctx,q.x-camera,q.y-(q.bump>0?Math.sin(q.bump/.22*Math.PI)*7:0),q.size||32,q.used,t);});
+  l.coins.forEach(q=>{if(!q.collected&&visible(q.x,20))art.coin(ctx,q.x-camera,q.y,t+q.x*.01);});
+  l.enemies.forEach(q=>{if(q.alive&&visible(q.x,q.w))art.enemy(ctx,q.x-camera,q.y,q.w,q.h,q.type,q.anim||t,q.facing||1);});
+  if(g.boss?.throwWindup>0&&g.boss.throwOrigin&&g.boss.throwAim){const b=g.boss;art.bossAim(ctx,b.throwOrigin.x-camera,b.throwOrigin.y,b.throwAim.x-camera,b.throwAim.y,t,1-b.throwWindup/b.throwWindupDuration);}
+  if(g.boss?.alive&&visible(g.boss.x,g.boss.w)){const b=g.boss;art.boss(ctx,b.x-camera,b.y,b.w,b.h,t,b.facing,b.phase,b.hp,b.maxHp,b.invincible,b);}
+  (g.arenaPickups||[]).forEach(q=>{if(!q.collected&&visible(q.x,q.w))art.upgrade(ctx,q.x+q.w/2-camera,q.y+q.h/2,q.type==='heart'?'life':q.type,t);});
+  (g.projectiles||[]).forEach(q=>{if(visible(q.x,q.w))art.fireball(ctx,q.x-camera,q.y,q.w,q.h,t,q.facing);});
+  (g.bossProjectiles||[]).forEach(q=>{if(visible(q.x,q.w)){if(['shock','feather','ember'].includes(q.kind))art.miniProjectile(ctx,q,q.x-camera,q.y,t);else art.bossFireball(ctx,q.x-camera,q.y,q.w,q.h,t,q.vx,q.vy);}});
+  if(g.mode!=='gameover'&&g.mode!=='respawning'){
+   const p=g.player; if(p.invincible<=0||Math.floor(t*12)%2===0)art.player(ctx,p.x-camera,p.y,p.w,p.h,p.facing,t*4,!p.grounded,g.powers.shield>0,skins[i]);
+  }
+  (g.particles||[]).forEach(q=>{ctx.globalAlpha=Math.min(1,q.life*2);ctx.fillStyle=q.color;ctx.fillRect(q.x-camera,q.y,Math.ceil(q.size),Math.ceil(q.size));});ctx.globalAlpha=1;
+  // A compact HUD within each split screen; the real scenery stays in focus.
+  ctx.fillStyle='#102c2dde';ctx.fillRect(10,8,360,54);ctx.fillStyle=i?'#b7ead5':'#f6dfaa';ctx.textAlign='left';ctx.font='bold 16px monospace';
+  ctx.fillText(`P${i+1} · ${l.name}`,18,28);ctx.fillStyle='#f3f0da';ctx.font='bold 12px monospace';
+  const hearts='♥'.repeat(Math.max(0,g.health));ctx.fillText(`${hearts}  Lives ${g.lives}  Coins ${g.coins}  Kills ${g.levelKills}`,18,49);
+  if(g.boss?.alive&&g.boss.active){ctx.fillStyle='#1b3138';ctx.fillRect(390,15,210,15);ctx.fillStyle='#d98e6c';ctx.fillRect(392,17,206*(g.boss.hp/g.boss.maxHp),11);ctx.fillStyle='#fff0d9';ctx.font='bold 11px monospace';ctx.fillText(g.boss.name,390,47);}
+  if(g.mode==='gameover'){ctx.fillStyle='#11282dc9';ctx.fillRect(0,76,viewW,82);ctx.font='bold 21px monospace';ctx.fillStyle='#ffcfba';ctx.fillText('OUT OF LIVES',25,116);}
+  ctx.restore();
+ }
+ function draw(){
+  if(!active)return;
+  const w=window.innerWidth,h=window.innerHeight,half=h/2;
+  ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);ctx.imageSmoothingEnabled=false;
+  ctx.fillStyle='#10272d';ctx.fillRect(0,0,w,h);
+  if(games.length===2){drawHalf(games[0],0,w,half,clock);drawHalf(games[1],1,w,half,clock);}
+  else{ctx.fillStyle='#d8e9c4';ctx.textAlign='center';ctx.font='bold 18px monospace';ctx.fillText('MOSSBOUND · ADVENTURE RACE',w/2,h*.3);}
+  ctx.fillStyle='#c8e4bd';ctx.fillRect(0,Math.round(half)-2,w,4);
+  hud.textContent=`🏁 WORLD ${course+1} · ${clock.toFixed(1)}s`;
+ }
+ function loop(now){
+  if(!active||!playing){raf=0;return;}
+  if(!last)last=now;
+  const dt=Math.min(.06,Math.max(0,(now-last)/1000));last=now;acc=Math.min(.066,acc+dt);
+  for(let i=0;acc>=1/60&&i<4;i++){step(1/60);acc-=1/60;if(!playing)break;}
+  // Two full-quality game views are expensive; cap drawing at 45 fps while physics remains 60 Hz.
+  if(now-drawStamp>=22){drawStamp=now;draw();}
+  if(playing)raf=requestAnimationFrame(loop);
+ }
+ entry.addEventListener('click',open);root.querySelector('#race-back').addEventListener('click',close);
+ root.querySelector('#race-quit').addEventListener('click',close);root.querySelector('#race-start').addEventListener('click',start);
+ window.MossLocalRace={open,close,start,get state(){return{active,playing,course,clock,players:games.map(g=>({x:g.player.x,y:g.player.y,health:g.health,lives:g.lives,coins:g.coins,kills:g.levelKills,mode:g.mode,enemies:g.level.enemies.filter(e=>e.alive).length,platforms:g.level.platforms.length,boss:!!g.boss})),finished,world:games[0]?.level.name,view:'original-adventure'}}};
 })();
 </script>
 </body>
